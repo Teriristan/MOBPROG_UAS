@@ -116,7 +116,7 @@ class _StatsScreenState extends State<StatsScreen> {
             ),
           )
         else ...[
-          const _SectionTitle('Minggu ini'),
+          const _SectionTitle('Ringkasan Minggu ini'),
           BsCard(
             child: Row(
               children: [
