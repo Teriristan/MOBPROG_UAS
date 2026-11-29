@@ -90,10 +90,14 @@ class _StatsScreenState extends State<StatsScreen> {
     final s = StatsSummary.from(list);
     final longest = s.longest;
     final insights = StatsInsights.from(list);
-    // Streak gak ikut filter periode.
-    final streak = StatsInsights.from(
-      StatsFilter.apply(all, period: StatsPeriod.all, type: _type),
+    // Streak dan grafik 8 minggu gak ikut filter periode, tapi ikut jenis.
+    final byTypeOnly = StatsFilter.apply(
+      all,
+      period: StatsPeriod.all,
+      type: _type,
     );
+    final streak = StatsInsights.from(byTypeOnly);
+    final weekly = StatsSummary.from(byTypeOnly);
 
     return ListView(
       padding: const EdgeInsets.all(12),
@@ -156,7 +160,7 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
           const SizedBox(height: 16),
           const _SectionTitle('Jarak 8 minggu terakhir (km)'),
-          BsCard(child: WeeklyBarChart(weeks: s.weeks)),
+          BsCard(child: WeeklyBarChart(weeks: weekly.weeks)),
           const SizedBox(height: 16),
           const _SectionTitle('Aktivitas per hari'),
           BsCard(child: WeekdayBarChart(counts: insights.perWeekday)),
