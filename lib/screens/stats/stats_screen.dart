@@ -248,7 +248,6 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 }
 
-/// Kemajuan minggu ini menuju target jarak mingguan (diatur di Pengaturan).
 class _GoalCard extends StatelessWidget {
   const _GoalCard({required this.summary, required this.goalKm});
 
