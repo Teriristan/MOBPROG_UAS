@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../core/theme/bootstrap_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/activity.dart';
@@ -19,7 +18,16 @@ import '../../widgets/stat_tile.dart';
 import '../../widgets/weekly_bar_chart.dart';
 import '../feed/activity_detail_screen.dart';
 import '../settings/settings_screen.dart';
+import '../../models/stats_period.dart';
+import '../../widgets/period_filter_bar.dart';
+import '../../widgets/type_filter_chips.dart';
+import '../../services/stats_insights.dart';
+import '../../widgets/personal_records_card.dart';
+import '../../widgets/streak_card.dart';
+import '../../widgets/weekday_bar_chart.dart';
+import '../../widgets/type_donut_chart.dart';
 
+// Statistik pribadi: ringkasan minggu ini, grafik 8 minggu, total, dan riwayat seluruh aktivitas.
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
 
@@ -31,6 +39,8 @@ class _StatsScreenState extends State<StatsScreen> {
   final ActivityService _service = ActivityService();
   String? _uid;
   Stream<List<Activity>>? _stream;
+  StatsPeriod _period = StatsPeriod.all;
+  ActivityType?_type;
 
   @override
   Widget build(BuildContext context) {
@@ -69,90 +79,135 @@ class _StatsScreenState extends State<StatsScreen> {
               ),
             );
           }
-          return _buildContent(StatsSummary.from(list), list, goalKm);
+          return _buildContent(list, goalKm);
         },
       ),
     );
   }
 
-  Widget _buildContent(StatsSummary s, List<Activity> list, int goalKm) {
+  Widget _buildContent(List<Activity> all, int goalKm) {
+    final list = StatsFilter.apply(all, period: _period, type: _type);
+    final s = StatsSummary.from(list);
     final longest = s.longest;
+    final insights = StatsInsights.from(list);
+    // Streak dan grafik 8 minggu gak ikut filter periode, tapi ikut jenis.
+    final byTypeOnly = StatsFilter.apply(
+      all,
+      period: StatsPeriod.all,
+      type: _type,
+    );
+    final streak = StatsInsights.from(byTypeOnly);
+    final weekly = StatsSummary.from(byTypeOnly);
 
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        const _SectionTitle('Minggu ini'),
-        BsCard(
-          child: Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  label: 'Aktivitas',
-                  value: '${s.weekCount}',
-                  big: true,
-                ),
-              ),
-              Expanded(
-                child: StatTile(
-                  label: 'Jarak',
-                  value: Fmt.km(s.weekDistanceM),
-                  unit: 'km',
-                  big: true,
-                ),
-              ),
-              Expanded(
-                child: StatTile(
-                  label: 'Waktu',
-                  value: Fmt.duration(s.weekDurationS),
-                  big: true,
-                ),
-              ),
-            ],
-          ),
+        PeriodFilterBar(
+          selected: _period,
+          onChanged: (p) => setState(() => _period = p),
         ),
-        const SizedBox(height: 12),
-        _GoalCard(summary: s, goalKm: goalKm),
-        const SizedBox(height: 16),
-        const _SectionTitle('Jarak 8 minggu terakhir (km)'),
-        BsCard(child: WeeklyBarChart(weeks: s.weeks)),
-        const SizedBox(height: 16),
-        const _SectionTitle('Total keseluruhan'),
-        BsCard(
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: StatTile(label: 'Aktivitas', value: '${s.count}'),
-                  ),
-                  Expanded(
-                    child: StatTile(
-                      label: 'Jarak',
-                      value: Fmt.km(s.totalDistanceM),
-                      unit: 'km',
-                    ),
-                  ),
-                  Expanded(
-                    child: StatTile(
-                      label: 'Waktu',
-                      value: Fmt.duration(s.totalDurationS),
-                    ),
-                  ),
-                ],
-              ),
-              const Divider(height: 24, color: BsColors.border),
-              _buildByType(list),
-            ],
-          ),
+        const SizedBox(height: 8),
+        TypeFilterChips(
+          selected: _type,
+          onChanged: (t) => setState(() => _type = t),
         ),
-        if (longest != null) ...[
+        const SizedBox(height: 16),
+        if (list.isEmpty)
+          const BsCard(
+            child: Text(
+              'Tidak ada aktivitas untuk filter ini.',
+              style: TextStyle(color: BsColors.muted),
+            ),
+          )
+        else ...[
+          const _SectionTitle('Ringkasan Minggu ini'),
+          BsCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: StatTile(
+                    label: 'Aktivitas',
+                    value: '${s.weekCount}',
+                    big: true,
+                  ),
+                ),
+                Expanded(
+                  child: StatTile(
+                    label: 'Jarak',
+                    value: Fmt.km(s.weekDistanceM),
+                    unit: 'km',
+                    big: true,
+                  ),
+                ),
+                Expanded(
+                  child: StatTile(
+                    label: 'Waktu',
+                    value: Fmt.duration(s.weekDurationS),
+                    big: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (_type == null) ...[
+            const SizedBox(height: 12),
+            _GoalCard(summary: s, goalKm: goalKm),
+          ],
+          const SizedBox(height: 12),
+          StreakCard(
+            current: streak.currentStreak,
+            longest: streak.longestStreak,
+          ),
           const SizedBox(height: 16),
-          const _SectionTitle('Rekor jarak terjauh'),
-          _HistoryTile(activity: longest),
+          const _SectionTitle('Jarak 8 minggu terakhir (km)'),
+          BsCard(child: WeeklyBarChart(weeks: weekly.weeks)),
+          const SizedBox(height: 16),
+          const _SectionTitle('Aktivitas per hari'),
+          BsCard(child: WeekdayBarChart(counts: insights.perWeekday)),
+          if (_type == null) ...[
+            const SizedBox(height: 16),
+            const _SectionTitle('Proporsi jarak per jenis'),
+            BsCard(
+              child: TypeDonutChart(distanceByType: insights.distanceByType),
+            ),
+          ],
+          const SizedBox(height: 16),
+          _SectionTitle(_period.totalTitle),
+          BsCard(
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatTile(label: 'Aktivitas', value: '${s.count}'),
+                    ),
+                    Expanded(
+                      child: StatTile(
+                        label: 'Jarak',
+                        value: Fmt.km(s.totalDistanceM),
+                        unit: 'km',
+                      ),
+                    ),
+                    Expanded(
+                      child: StatTile(
+                        label: 'Waktu',
+                        value: Fmt.duration(s.totalDurationS),
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 24, color: BsColors.border),
+                _buildByType(list),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const _SectionTitle('Rekor pribadi'),
+          PersonalRecordsCard(longest: longest, insights: insights),
+          const SizedBox(height: 16),
+          _SectionTitle('Riwayat (${list.length})'),
+          for (final a in list) _HistoryTile(activity: a),
         ],
-        const SizedBox(height: 16),
-        _SectionTitle('Riwayat (${list.length})'),
-        for (final a in list) _HistoryTile(activity: a),
       ],
     );
   }
