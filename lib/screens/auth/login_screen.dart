@@ -238,15 +238,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: Colors.white.withValues(alpha: 0.75),
                         ),
                       ),
-                      TextButton(
-                        onPressed: _loading
-                            ? null
-                            : () => confirmAndResetLocalData(context),
-                        child: const Text(
-                          'Atur ulang data lokal',
-                          style: TextStyle(fontSize: 12, color: onBlue),
+                      // Tombol ini hanya relevan di mode lokal.
+                      if (!SupabaseConfig.enabled)
+                        TextButton(
+                          onPressed: _loading
+                              ? null
+                              : () => confirmAndResetLocalData(context),
+                          child: const Text(
+                            'Atur ulang data lokal',
+                            style: TextStyle(fontSize: 12, color: onBlue),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

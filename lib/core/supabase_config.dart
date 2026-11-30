@@ -1,21 +1,30 @@
-/// Konfigurasi Supabase, dibaca saat build lewat `--dart-define`.
+/// Konfigurasi Supabase.
 ///
-/// Nilai TIDAK ditulis di kode. Cara pakai (lihat `dart_define.example.json`):
+/// Nilai default di bawah dipakai kalau tidak ada `--dart-define`.
+/// Kalau flag `--dart-define-from-file=dart_define.json` dikirim,
+/// nilainya menimpa default ini.
 ///
-///   flutter run --dart-define-from-file=dart_define.json
-///
-/// Tanpa flag `USE_SUPABASE=true`, aplikasi berjalan seperti biasa dengan
-/// LocalDb dan Supabase tidak disentuh sama sekali.
+/// Mau pakai mode lokal (tanpa Supabase):
+///   flutter run --dart-define=USE_SUPABASE=false
 class SupabaseConfig {
   SupabaseConfig._();
 
-  static const String url = String.fromEnvironment('SUPABASE_URL');
-  static const String publishableKey = String.fromEnvironment(
-    'SUPABASE_PUBLISHABLE_KEY',
+  static const String url = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://wqzcdumzqxqdtnpwezyh.supabase.co',
   );
 
-  /// Saklar utama. Default mati.
-  static const bool useSupabase = bool.fromEnvironment('USE_SUPABASE');
+  // Isi dengan key berawalan sb_publishable_ (JANGAN sb_secret_ / service_role).
+  static const String publishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: 'sb_publishable_f-On3LvdsOMI8qCk7PWikA_MJxGdA1Q',
+  );
+
+  /// Saklar utama. Default NYALA.
+  static const bool useSupabase = bool.fromEnvironment(
+    'USE_SUPABASE',
+    defaultValue: true,
+  );
 
   /// Mengembalikan pesan masalah (Bahasa Indonesia), atau null bila konfigurasi
   /// layak dipakai. Dipisah dari konstanta agar bisa dites.
@@ -29,9 +38,12 @@ class SupabaseConfig {
     final cleanUrl = url.trim();
     final cleanKey = key.trim();
 
-    if (cleanUrl.isEmpty || cleanKey.isEmpty) {
+    if (cleanUrl.isEmpty ||
+        cleanKey.isEmpty ||
+        cleanKey == 'PASTE_KEY_PUBLISHABLE_DI_SINI') {
       return 'USE_SUPABASE aktif, tetapi SUPABASE_URL atau '
-          'SUPABASE_PUBLISHABLE_KEY belum diisi. Jalankan dengan '
+          'SUPABASE_PUBLISHABLE_KEY belum diisi. Isi defaultValue di '
+          'supabase_config.dart atau jalankan dengan '
           '--dart-define-from-file=dart_define.json.';
     }
 
