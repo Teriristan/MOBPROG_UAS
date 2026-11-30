@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/theme/bootstrap_theme.dart';
-import '../data/local_db.dart';
 import '../services/auth_service.dart';
 import '../services/user_service.dart';
 import 'user_avatar.dart';
@@ -76,8 +75,10 @@ class _ProfilePhotoEditorState extends State<ProfilePhotoEditor> {
     }
   }
 
-  void _showMenu() {
-    final hasPhoto = LocalDb.instance.userById(widget.uid)?.photo != null;
+  Future<void> _showMenu() async {
+    final user = await _users.getUser(widget.uid);
+    final hasPhoto = (user?.photo ?? '').isNotEmpty;
+    if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(

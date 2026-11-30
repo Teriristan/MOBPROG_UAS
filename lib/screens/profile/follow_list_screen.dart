@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/bootstrap_theme.dart';
-import '../../data/local_db.dart';
 import '../../models/app_user.dart';
 import '../../services/follow_service.dart';
+import '../../services/user_service.dart';
 import '../../widgets/bs/bs_app_bar.dart';
 import '../../widgets/bs/bs_card.dart';
 import '../../widgets/empty_state.dart';
@@ -30,6 +30,18 @@ class FollowListScreen extends StatefulWidget {
 
 class _FollowListScreenState extends State<FollowListScreen> {
   final FollowService _service = FollowService();
+  final UserService _users = UserService();
+
+  Future<List<AppUser>> _load(Set<String> ids) async {
+    final list = <AppUser>[
+      for (final u in await Future.wait(ids.map(_users.getUser)))
+        if (u != null) u,
+    ];
+    list.sort(
+      (a, b) => a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
+    );
+    return list;
+  }
 
   late final Stream<Set<String>> _stream = widget.followers
       ? _service.watchFollowerIds(widget.uid)
@@ -47,16 +59,13 @@ class _FollowListScreenState extends State<FollowListScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final users = <AppUser>[
-            for (final id in ids)
-              if (LocalDb.instance.userById(id) != null)
-                LocalDb.instance.userById(id)!,
-          ]..sort(
-              (a, b) => a.displayName.toLowerCase().compareTo(
-                b.displayName.toLowerCase(),
-              ),
-            );
-
+          return FutureBuilder<List<AppUser>>(
+            future: _load(ids),
+            builder: (context, usersSnap) {
+              final users = usersSnap.data;
+              if (users == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
           if (users.isEmpty) {
             return EmptyState(
               icon: Icons.people_outline,
@@ -114,6 +123,8 @@ class _FollowListScreenState extends State<FollowListScreen> {
                   ],
                 ),
               );
+            },
+          );
             },
           );
         },
