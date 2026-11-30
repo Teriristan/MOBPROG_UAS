@@ -1,19 +1,40 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
+import '../core/supabase_config.dart';
 import '../models/session_user.dart';
 import '../services/auth_service.dart';
+import '../services/backend/local_repositories.dart';
+import '../services/backend/repositories.dart';
+import '../services/backend/supabase_auth_repository.dart';
 
 /// Menyimpan status login dan menyediakan aksi masuk / daftar / keluar.
 ///
-/// Sesi login diingat di localStorage, jadi setelah halaman dimuat ulang
-/// pengguna tetap masuk.
+/// Sumber akun dipilih oleh flag build USE_SUPABASE:
+///   * mati (default) -> LocalDb. Sesi diingat di localStorage, jadi setelah
+///     halaman dimuat ulang pengguna tetap masuk.
+///   * nyala          -> Supabase Auth. Sesi dipulihkan oleh supabase_flutter.
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({AuthService? authService})
-    : _auth = authService ?? AuthService() {
+  AuthProvider({AuthService? authService, AuthRepository? repository})
+    : _local = authService ?? AuthService(),
+      _auth =
+          repository ??
+          (SupabaseConfig.enabled
+              ? SupabaseAuthRepository()
+              : LocalAuthRepository(service: authService)) {
     _user = _auth.currentUser;
+    // Sesi bisa berubah dari luar (mis. token kedaluwarsa di Supabase).
+    _sub = _auth.changes.listen(_onRemoteChange);
   }
 
-  final AuthService _auth;
+  final AuthRepository _auth;
+
+  /// Hanya dipakai untuk menghapus data LocalDb. Reset tidak menyentuh akun
+  /// Supabase.
+  final AuthService _local;
+
+  StreamSubscription<SessionUser?>? _sub;
   SessionUser? _user;
 
   SessionUser? get user => _user;
@@ -57,7 +78,7 @@ class AuthProvider extends ChangeNotifier {
   /// Menghapus semua data lokal, memuat ulang data contoh, dan keluar.
   Future<void> resetLocalData() async {
     try {
-      await _auth.resetLocalData();
+      await _local.resetLocalData();
     } finally {
       // Sesi sudah terhapus di memori walau penyimpanan gagal, jadi status
       // login di sini harus ikut mengikuti database.
@@ -70,5 +91,22 @@ class AuthProvider extends ChangeNotifier {
   void syncSession() {
     _user = _auth.currentUser;
     notifyListeners();
+  }
+
+  void _onRemoteChange(SessionUser? next) {
+    final prev = _user;
+    if (prev?.uid == next?.uid &&
+        prev?.email == next?.email &&
+        prev?.displayName == next?.displayName) {
+      return;
+    }
+    _user = next;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 }

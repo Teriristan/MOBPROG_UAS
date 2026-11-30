@@ -34,6 +34,10 @@ dependencies:
   latlong2: ^0.9.1
   image_picker: ^1.2.4
 
+  # Backend Supabase (opsional, aktif lewat --dart-define=USE_SUPABASE=true).
+  # Tetap di v2: v3 masih prarilis dan membawa perubahan yang merusak.
+  supabase_flutter: ^2.15.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
