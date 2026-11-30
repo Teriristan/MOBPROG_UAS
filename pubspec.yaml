@@ -48,6 +48,27 @@ dev_dependencies:
   # Penyimpanan palsu di memori untuk test/prefs_store_test.dart
   shared_preferences_platform_interface: ^2.4.0
 
+  # Generator icon aplikasi (jalankan: dart run flutter_launcher_icons)
+  flutter_launcher_icons: ^0.14.3
+
+# Konfigurasi icon aplikasi Lariku
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png"
+  adaptive_icon_background: "#FF3D2E"
+  adaptive_icon_foreground: "assets/images/logo_foreground.png"
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/images/logo.png"
+    background_color: "#FF3D2E"
+    theme_color: "#FF3D2E"
+  windows:
+    generate: true
+    image_path: "assets/images/logo.png"
+    icon_size: 256
+
 flutter:
   uses-material-design: true
 
