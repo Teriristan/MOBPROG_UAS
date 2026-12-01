@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Konfigurasi Supabase lokal (salin dari dart_define.example.json)
+/dart_define.json
