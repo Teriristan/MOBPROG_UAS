@@ -109,4 +109,9 @@ class AuthProvider extends ChangeNotifier {
     _sub?.cancel();
     super.dispose();
   }
+
+  void forceRequireLogin() {
+    _user = null;
+    notifyListeners();
+  }
 }
