@@ -35,7 +35,7 @@ class _FollowListScreenState extends State<FollowListScreen> {
   Future<List<AppUser>> _load(Set<String> ids) async {
     final list = <AppUser>[
       for (final u in await Future.wait(ids.map(_users.getUser)))
-        if (u != null) u,
+        ?u,
     ];
     list.sort(
       (a, b) => a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),

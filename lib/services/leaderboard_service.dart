@@ -1,6 +1,11 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/supabase_config.dart';
 import '../data/local_db.dart';
 import '../models/activity.dart';
 import '../models/activity_type.dart';
+import 'activity_service.dart';
+import 'backend/live_query.dart';
 
 /// Satu baris papan peringkat.
 class LeaderboardEntry {
@@ -19,15 +24,32 @@ class LeaderboardService {
   LeaderboardService({LocalDb? db}) : _db = db ?? LocalDb.instance;
 
   final LocalDb _db;
+  bool get _remote => SupabaseConfig.useSupabase;
+  SupabaseClient get _sb => Supabase.instance.client;
 
   /// Semua aktivitas sejak [since].
   Stream<List<Activity>> watchSince(DateTime since) {
-    return _db.watch<List<Activity>>(
-      () => _db
-          .allActivities()
-          .where((a) => !a.startTime.isBefore(since))
-          .toList(),
-    );
+    if (!_remote) {
+      return _db.watch<List<Activity>>(
+        () => _db
+            .allActivities()
+            .where((a) => !a.startTime.isBefore(since))
+            .toList(),
+      );
+    }
+    return liveQuery(() async {
+      // Rute tidak perlu untuk peringkat, jadi tidak ikut diambil.
+      final rows = await _sb
+          .from('activity_feed')
+          .select(
+            'id,user_id,user_name,title,type,description,distance_m,'
+            'duration_s,started_at,comments_count',
+          )
+          .gte('started_at', since.toUtc().toIso8601String())
+          .order('started_at', ascending: false)
+          .limit(1000);
+      return [for (final r in rows) ActivityService.fromFeedRow(r)];
+    });
   }
 
   /// Menjumlah jarak per pengguna, urut dari yang terjauh.

@@ -1,8 +1,14 @@
+import 'dart:convert';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../core/app_exception.dart';
+import '../core/supabase_config.dart';
 import '../core/utils/gpx_builder.dart';
 import '../data/local_db.dart';
 import '../models/activity.dart';
 import '../models/backup_summary.dart';
+import 'activity_service.dart';
 import 'file_storage.dart';
 import 'file_storage_platform.dart';
 
@@ -42,6 +48,27 @@ class ExportService {
   /// Seluruh data sebagai teks JSON.
   String buildBackup() => _db.exportJson();
 
+  /// Cadangan sesuai mode. Mode Supabase: semua aktivitas milik akun yang
+  /// sedang masuk (diambil dari server). Mode lokal: sama dengan [buildBackup].
+  Future<String> buildBackupAsync() async {
+    if (!SupabaseConfig.useSupabase) return buildBackup();
+    final me = Supabase.instance.client.auth.currentUser;
+    if (me == null) {
+      throw const AppException('Masuk dulu untuk membuat cadangan.');
+    }
+    final activities = await ActivityService().watchByUser(me.id).first;
+    return const JsonEncoder.withIndent('  ').convert(<String, dynamic>{
+      'app': 'lariku',
+      'source': 'supabase',
+      'exportedAt': _now().toIso8601String(),
+      'activities': [for (final a in activities) a.toJson()],
+    });
+  }
+
+  /// Memulihkan cadangan hanya untuk mode lokal. Di mode Supabase data ada
+  /// di server, jadi tidak ada yang perlu "dikembalikan".
+  bool get canRestore => !SupabaseConfig.useSupabase;
+
   /// `lariku_cadangan_20261110_184400.json`
   String backupFileName() {
     return '$backupPrefix${_stamp(_now(), withSeconds: true)}$backupSuffix';
@@ -49,7 +76,7 @@ class ExportService {
 
   Future<SavedFile> saveBackup() async {
     final name = backupFileName();
-    final path = await _storage.write(name, buildBackup());
+    final path = await _storage.write(name, await buildBackupAsync());
     return SavedFile(name: name, path: path);
   }
 
