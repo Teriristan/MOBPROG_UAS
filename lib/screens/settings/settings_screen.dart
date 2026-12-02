@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants.dart';
+import '../../core/supabase_config.dart';
 import '../../core/theme/bootstrap_theme.dart';
 import '../../models/activity_type.dart';
 import '../../models/app_settings.dart';
@@ -71,7 +72,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _copyBackup() {
     return _guarded(() async {
-      await Clipboard.setData(ClipboardData(text: _export.buildBackup()));
+      await Clipboard.setData(ClipboardData(text: await _export.buildBackupAsync()));
       if (mounted) {
         _snack(
           'Cadangan disalin ke papan klip. Tempel di catatan atau pesan '
@@ -99,6 +100,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final settings = context.watch<SettingsProvider>();
     final goal = settings.weeklyGoalKm;
     final canFiles = _export.canSaveFiles;
+    final remote = SupabaseConfig.useSupabase;
+    final canRestore = _export.canRestore;
     const noFiles = 'Tidak tersedia di versi web. Pakai papan klip.';
 
     return Scaffold(
@@ -244,10 +247,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _ActionTile(
                   icon: Icons.folder_open,
                   title: 'Pulihkan dari berkas',
-                  subtitle: canFiles
+                  subtitle: !canRestore
+                      ? 'Tidak diperlukan: data tersimpan di server.'
+                      : canFiles
                       ? 'Pilih salah satu cadangan yang tersimpan.'
                       : noFiles,
-                  onTap: canFiles && !_busy ? _openBackupFiles : null,
+                  onTap: canRestore && canFiles && !_busy
+                      ? _openBackupFiles
+                      : null,
                 ),
                 const Divider(height: 1, color: BsColors.border),
                 _ActionTile(
@@ -260,18 +267,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _ActionTile(
                   icon: Icons.content_paste,
                   title: 'Pulihkan dari papan klip',
-                  subtitle: 'Pakai teks cadangan yang baru Anda salin.',
-                  onTap: _busy ? null : _restoreFromClipboard,
+                  subtitle: canRestore
+                      ? 'Pakai teks cadangan yang baru Anda salin.'
+                      : 'Tidak diperlukan: data tersimpan di server.',
+                  onTap: canRestore && !_busy ? _restoreFromClipboard : null,
                 ),
-                const Divider(height: 1, color: BsColors.border),
-                _ActionTile(
-                  icon: Icons.restart_alt,
-                  title: 'Atur ulang data lokal',
-                  subtitle:
-                      'Hapus semua akun dan aktivitas, lalu muat data contoh.',
-                  danger: true,
-                  onTap: _busy ? null : () => confirmAndResetLocalData(context),
-                ),
+                if (!remote) ...[
+                  const Divider(height: 1, color: BsColors.border),
+                  _ActionTile(
+                    icon: Icons.restart_alt,
+                    title: 'Atur ulang data lokal',
+                    subtitle:
+                        'Hapus semua akun dan aktivitas, lalu muat data contoh.',
+                    danger: true,
+                    onTap: _busy
+                        ? null
+                        : () => confirmAndResetLocalData(context),
+                  ),
+                ],
               ],
             ),
           ),

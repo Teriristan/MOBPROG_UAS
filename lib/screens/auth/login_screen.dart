@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants.dart';
+import '../../core/supabase_config.dart';
 import '../../core/theme/bootstrap_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
-import '../../widgets/app_logo.dart';
 import '../../widgets/bs/bs_alert.dart';
 import '../../widgets/bs/bs_button.dart';
 import '../../widgets/bs/bs_card.dart';
@@ -47,6 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       await context.read<AuthProvider>().login(_emailC.text, _passC.text);
+      // Kalau berhasil, AuthGate otomatis pindah ke halaman utama.
     } catch (e) {
       if (mounted) setState(() => _error = AuthService.messageFor(e));
     } finally {
@@ -56,34 +57,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const onBlue = Colors.white;
+    final onBlueSoft = Colors.white.withValues(alpha: 0.88);
+
     return Scaffold(
-      backgroundColor: const Color(0xFF1565C0),
+      backgroundColor: _loginBlue,
       body: Stack(
         fit: StackFit.expand,
         children: [
           Positioned(
             top: -90,
             right: -70,
-            child: Container(
-              width: 240,
-              height: 240,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-            ),
+            child: _Bubble(size: 240, color: Colors.white.withValues(alpha: 0.08)),
           ),
           Positioned(
             bottom: -110,
             left: -80,
-            child: Container(
-              width: 260,
-              height: 260,
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-            ),
+            child: _Bubble(size: 260, color: Colors.black.withValues(alpha: 0.12)),
           ),
           SafeArea(
             child: Center(
@@ -102,12 +92,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: Colors.white.withValues(alpha: 0.35),
                           ),
                         ),
-                        child: ColorFiltered(
-                          colorFilter: const ColorFilter.mode(
-                            Colors.white,
-                            BlendMode.srcIn,
-                          ),
-                          child: const AppLogo(size: 88),
+                        child: Image.asset(
+                          'assets/images/logo_foreground.png',
+                          width: 88,
+                          height: 88,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -116,16 +104,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: onBlue,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Rekam aktivitas, bagikan, dan saling menyemangati.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.88),
-                        ),
+                        style: TextStyle(color: onBlueSoft),
                       ),
                       const SizedBox(height: 24),
                       SizedBox(
@@ -220,9 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           Text(
                             'Belum punya akun?',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.88),
-                            ),
+                            style: TextStyle(color: onBlueSoft),
                           ),
                           TextButton(
                             onPressed: _loading
@@ -235,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: const Text(
                               'Daftar',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: onBlue,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -244,26 +228,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Tanpa server: akun dan aktivitas disimpan di '
-                        'localStorage perangkat ini.',
+                        SupabaseConfig.enabled
+                            ? 'Akun Anda disimpan aman di server Supabase.'
+                            : 'Tanpa server: akun dan aktivitas disimpan di '
+                                  'localStorage perangkat ini.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.72),
+                          color: Colors.white.withValues(alpha: 0.75),
                         ),
                       ),
-                      TextButton(
-                        onPressed: _loading
-                            ? null
-                            : () => confirmAndResetLocalData(context),
-                        child: const Text(
-                          'Atur ulang data lokal',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white,
+                      // Tombol ini hanya relevan di mode lokal.
+                      if (!SupabaseConfig.enabled)
+                        TextButton(
+                          onPressed: _loading
+                              ? null
+                              : () => confirmAndResetLocalData(context),
+                          child: const Text(
+                            'Atur ulang data lokal',
+                            style: TextStyle(fontSize: 12, color: onBlue),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -272,6 +257,26 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Warna latar layar masuk.
+const Color _loginBlue = Color(0xFF1565C0);
+
+/// Lingkaran dekoratif di sudut layar masuk.
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
