@@ -47,11 +47,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      await context.read<AuthProvider>().register(
+      final auth = context.read<AuthProvider>();
+      await auth.register(
         _nameC.text,
         _emailC.text,
         _passC.text,
       );
+      await auth.forceRequireLogin();
 
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e) {

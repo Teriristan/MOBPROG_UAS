@@ -59,7 +59,29 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+<<<<<<< Updated upstream
   void forceRequireLogin() {
+=======
+  void _onRemoteChange(SessionUser? next) {
+    final prev = _user;
+    if (prev?.uid == next?.uid &&
+        prev?.email == next?.email &&
+        prev?.displayName == next?.displayName) {
+      return;
+    }
+    _user = next;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> forceRequireLogin() async {
+    await _auth.logout();
+>>>>>>> Stashed changes
     _user = null;
     notifyListeners();
   }
