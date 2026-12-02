@@ -110,7 +110,8 @@ class AuthProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  void forceRequireLogin() {
+  Future<void> forceRequireLogin() async {
+    await _auth.logout();
     _user = null;
     notifyListeners();
   }
