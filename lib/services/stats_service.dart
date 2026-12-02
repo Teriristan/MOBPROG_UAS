@@ -100,7 +100,6 @@ class StatsSummary {
   }
 }
 
-// Memfilter daftar aktivitas berdasarkan rentang waktu dan jenis.
 class StatsFilter {
   StatsFilter._();
 

@@ -7,13 +7,6 @@ import '../models/activity.dart';
 import '../models/activity_type.dart';
 import 'backend/live_query.dart';
 
-/// Membaca dan menulis aktivitas.
-///
-/// Mode Supabase: tabel `activities` + view `activity_feed`.
-/// Mode lokal: LocalDb seperti sebelumnya.
-///
-/// Semua `watch...` mengirim daftar terbaru setiap kali data berubah
-/// (misalnya setelah ada yang memberi kudos), tanpa perlu menarik ulang.
 class ActivityService {
   ActivityService({LocalDb? db}) : _db = db ?? LocalDb.instance;
 
@@ -25,9 +18,6 @@ class ActivityService {
       'id,user_id,user_name,title,type,description,distance_m,duration_s,'
       'started_at,route,kudos_count,comments_count';
 
-  // ---- Pemetaan baris Supabase <-> model --------------------------------
-
-  /// Rute disimpan sebagai [[lat,lng], ...] di kolom jsonb `route`.
   static List<List<double>> _encodeRoute(List<LatLng> route) => [
     for (final p in route) [p.latitude, p.longitude],
   ];
@@ -87,9 +77,6 @@ class ActivityService {
     ];
   }
 
-  // ---- API publik --------------------------------------------------------
-
-  /// Menyimpan aktivitas baru. Mengembalikan ID-nya.
   Future<String> create(Activity activity) async {
     if (!_remote) return _db.addActivity(activity);
 
@@ -116,7 +103,6 @@ class ActivityService {
     return row['id'] as String;
   }
 
-  /// Feed "Semua": aktivitas terbaru dari semua pengguna.
   Stream<List<Activity>> watchFeed({int limit = 30}) {
     if (!_remote) {
       return _db.watch<List<Activity>>(
@@ -156,7 +142,6 @@ class ActivityService {
     });
   }
 
-  /// Semua aktivitas milik satu pengguna, terbaru di atas.
   Stream<List<Activity>> watchByUser(String uid) {
     if (!_remote) {
       return _db.watch<List<Activity>>(
@@ -173,7 +158,6 @@ class ActivityService {
     });
   }
 
-  /// Satu aktivitas. Bernilai null bila sudah dihapus.
   Stream<Activity?> watchOne(String id) {
     if (!_remote) return _db.watch<Activity?>(() => _db.activityById(id));
     return liveQuery<Activity?>(() async {
@@ -187,8 +171,6 @@ class ActivityService {
     });
   }
 
-  /// Menghapus aktivitas beserta semua komentar dan kudosnya
-  /// (di database memakai ON DELETE CASCADE).
   Future<void> delete(String id) async {
     if (!_remote) return _db.deleteActivity(id);
     await _sb.from('activities').delete().eq('id', id);

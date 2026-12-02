@@ -8,8 +8,6 @@ import '../core/supabase_config.dart';
 import '../data/local_db.dart';
 import '../services/user_service.dart';
 
-/// Avatar bulat. Bila [uid] diberikan dan pengguna itu punya foto profil,
-/// foto ditampilkan. Selain itu, tampil huruf pertama nama.
 class UserAvatar extends StatefulWidget {
   const UserAvatar({
     super.key,
@@ -21,7 +19,6 @@ class UserAvatar extends StatefulWidget {
   final String name;
   final double radius;
 
-  /// ID pengguna, untuk mengambil foto profilnya. Boleh kosong.
   final String? uid;
 
   static const List<Color> _palette = [
@@ -33,7 +30,6 @@ class UserAvatar extends StatefulWidget {
     BsColors.purple,
   ];
 
-  // Hasil decode disimpan supaya foto tidak di-decode ulang tiap build.
   static final Map<String, Uint8List> _decoded = <String, Uint8List>{};
 
   @override
@@ -70,7 +66,6 @@ class _UserAvatarState extends State<UserAvatar> {
     if (old.uid != widget.uid) _setup();
   }
 
-  // Stream dibuat sekali per uid, bukan tiap build.
   void _setup() {
     final id = widget.uid;
     if (id == null) {

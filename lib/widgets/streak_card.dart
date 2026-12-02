@@ -3,7 +3,6 @@ import '../core/theme/bootstrap_theme.dart';
 import 'bs/bs_card.dart';
 import 'stat_tile.dart';
 
-// Streak aktivitas
 class StreakCard extends StatelessWidget {
   const StreakCard({super.key, required this.current, required this.longest});
 

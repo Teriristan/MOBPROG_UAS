@@ -2,8 +2,6 @@ import '../core/utils/dates.dart';
 import '../models/activity.dart';
 import '../models/activity_type.dart';
 
-// Menambahkan statistik kecepatan rata-rata, streak dan sebaran per hari
-// serta menambahkan rekor pribadi.
 class StatsInsights {
   const StatsInsights({
     required this.avgSpeedMps,
@@ -15,27 +13,18 @@ class StatsInsights {
     required this.distanceByType,
   });
 
-  // Kecepatan rata-rata (meter per detik): total jarak / total waktu.
-  // 0 bila kosong. Pace (detik per km) = 1000 / nilai ini, km/jam = nilai * 3.6.
-  // Paling bermakna bila daftar hanya berisi satu jenis aktivitas.
   final double avgSpeedMps;
 
-  // Hari berturut-turut yang berakhir hari ini (atau kemarin).
   final int currentStreak;
 
-  // Rangkaian hari berturut-turut terpanjang.
   final int longestStreak;
 
-  // Jumlah aktivitas per hari, 7 elemen: Senin sampai Minggu.
   final List<int> perWeekday;
 
-  // Aktivitas dengan durasi terlama.
   final Activity? longestDuration;
 
-  // Aktivitas tercepat untuk tiap jenis (jenis yang tidak ada tidak muncul).
   final Map<ActivityType, Activity> fastestByType;
 
-  // Total jarak (meter) per jenis aktivitas, jenis tanpa aktivitas tidak ada.
   final Map<ActivityType, double> distanceByType;
 
   static StatsInsights from(List<Activity> list, {DateTime? now}) {
@@ -66,7 +55,6 @@ class StatsInsights {
       }
     }
 
-    // Streak: hitung dari hari-hari unik yang punya aktivitas.
     final days = {for (final a in list) Dates.startOfDay(a.startTime)}.toList()
       ..sort();
     var longest = 0;
@@ -80,7 +68,6 @@ class StatsInsights {
       prev = d;
     }
 
-    // `run` sekarang = panjang rangkaian yang berakhir di hari terakhir.
     var current = 0;
     if (days.isNotEmpty) {
       final yesterday = DateTime(today.year, today.month, today.day - 1);

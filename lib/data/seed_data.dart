@@ -64,7 +64,6 @@ class SeedData {
 
       final DateTime start;
       if (slot.daysAgo == 0) {
-        // Aktivitas hari ini: selesai beberapa menit sebelum sekarang.
         start = now.subtract(
           Duration(seconds: durationS, minutes: slot.minutesSinceEnd),
         );

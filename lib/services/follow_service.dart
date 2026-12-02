@@ -3,9 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/supabase_config.dart';
 import '../data/local_db.dart';
 
-/// Relasi mengikuti antar pengguna.
-/// Mode Supabase: tabel public.follows (follower_id, followee_id).
-/// Mode lokal: LocalDb seperti sebelumnya.
 class FollowService {
   FollowService({LocalDb? db}) : _db = db ?? LocalDb.instance;
 

@@ -22,7 +22,6 @@ import '../../widgets/stat_tile.dart';
 import '../../widgets/user_avatar.dart';
 import '../profile/profile_screen.dart';
 
-/// Detail aktivitas: peta rute, angka, kudos, dan komentar.
 class ActivityDetailScreen extends StatefulWidget {
   const ActivityDetailScreen({super.key, required this.activityId});
 

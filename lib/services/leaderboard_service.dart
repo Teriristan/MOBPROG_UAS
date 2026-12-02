@@ -7,7 +7,7 @@ import '../models/activity_type.dart';
 import 'activity_service.dart';
 import 'backend/live_query.dart';
 
-/// Satu baris papan peringkat.
+
 class LeaderboardEntry {
   LeaderboardEntry({required this.userId, required this.userName});
 
@@ -18,8 +18,6 @@ class LeaderboardEntry {
   int count = 0;
 }
 
-/// Papan peringkat jarak. Data diambil per periode, lalu dijumlah per
-/// pengguna di aplikasi.
 class LeaderboardService {
   LeaderboardService({LocalDb? db}) : _db = db ?? LocalDb.instance;
 
@@ -38,7 +36,6 @@ class LeaderboardService {
       );
     }
     return liveQuery(() async {
-      // Rute tidak perlu untuk peringkat, jadi tidak ikut diambil.
       final rows = await _sb
           .from('activity_feed')
           .select(
@@ -52,7 +49,6 @@ class LeaderboardService {
     });
   }
 
-  /// Menjumlah jarak per pengguna, urut dari yang terjauh.
   /// [type] membatasi jenis aktivitas, [onlyUsers] membatasi pengguna.
   static List<LeaderboardEntry> rank(
     List<Activity> activities, {

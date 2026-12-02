@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/bootstrap_theme.dart';
 
-// Grafik batang jumlah aktivitas per hari dalam seminggu.
 class WeekdayBarChart extends StatelessWidget {
   const WeekdayBarChart({
     super.key,
@@ -9,7 +8,6 @@ class WeekdayBarChart extends StatelessWidget {
     this.color = BsColors.primary,
   });
 
-  // Jumlah aktivitas per hari, urut dari senin sampai minggu.
   final List<int> counts;
   final Color color;
 

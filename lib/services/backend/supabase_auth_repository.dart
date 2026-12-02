@@ -1,13 +1,3 @@
-// Implementasi auth lewat Supabase Auth.
-//
-// Perilaku sengaja dibuat sama dengan AuthService lokal: pesan error memakai
-// teks Bahasa Indonesia yang sama, dan semua kegagalan dilempar sebagai
-// AppException supaya layar login/daftar yang sekarang (AuthService.messageFor)
-// tetap menampilkan pesan yang benar tanpa diubah.
-//
-// Profil (tabel public.profiles) dibuat otomatis oleh trigger handle_new_user
-// saat akun terdaftar; nama diambil dari metadata 'display_name'.
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_exception.dart';
@@ -20,19 +10,10 @@ class SupabaseAuthRepository implements AuthRepository {
 
   final SupabaseClient? _injected;
 
-  /// Diambil saat dipakai (bukan di konstruktor), jadi objek ini aman dibuat
-  /// sebelum Supabase.initialize selesai.
   SupabaseClient get _client => _injected ?? Supabase.instance.client;
 
-  /// Batas panjang nama, sama dengan constraint di tabel profiles.
   static const int maxNameLength = 40;
 
-  // ---------------------------------------------------------------------
-  // Fungsi murni (tidak menyentuh jaringan), dipisah supaya bisa dites.
-  // ---------------------------------------------------------------------
-
-  /// Merapikan nama: spasi di ujung dibuang dan dipotong ke 40 karakter
-  /// (dihitung per karakter, bukan per unit UTF-16, seperti char_length).
   static String normalizeName(String name) {
     final trimmed = name.trim();
     final runes = trimmed.runes;
@@ -40,8 +21,6 @@ class SupabaseAuthRepository implements AuthRepository {
     return String.fromCharCodes(runes.take(maxNameLength)).trim();
   }
 
-  /// Pesan masalah untuk data pendaftaran, atau null bila layak dikirim.
-  /// Teks sama dengan LocalDb.register.
   static String? validateRegistration({
     required String name,
     required String email,
@@ -55,7 +34,6 @@ class SupabaseAuthRepository implements AuthRepository {
     return null;
   }
 
-  /// Mengubah error Supabase Auth menjadi pesan Bahasa Indonesia.
   static String messageForAuthError({String? code, required String message}) {
     final c = (code ?? '').toLowerCase();
     final m = message.toLowerCase();
@@ -115,10 +93,6 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
-  // ---------------------------------------------------------------------
-  // AuthRepository
-  // ---------------------------------------------------------------------
-
   @override
   SessionUser? get currentUser => _toSession(_client.auth.currentSession?.user);
 
@@ -151,8 +125,6 @@ class SupabaseAuthRepository implements AuthRepository {
       );
 
       final user = res.user;
-      // Bila konfirmasi email aktif, Supabase mengembalikan user samar tanpa
-      // identitas untuk email yang sudah terdaftar.
       if (user != null && (user.identities?.isEmpty ?? false)) {
         throw const AppException('Email sudah terdaftar. Silakan masuk.');
       }
@@ -202,7 +174,6 @@ class SupabaseAuthRepository implements AuthRepository {
     if (clean.isEmpty || clean == me.displayName) return;
 
     await _guard(() async {
-      // Tabel profiles adalah sumber utama nama yang dilihat pengguna lain.
       final rows = await _client
           .from('profiles')
           .update(<String, dynamic>{'display_name': clean})
@@ -211,7 +182,6 @@ class SupabaseAuthRepository implements AuthRepository {
       if (rows.isEmpty) {
         throw const AppException('Profil tidak ditemukan. Coba masuk lagi.');
       }
-      // Metadata akun ikut diperbarui supaya currentUser konsisten.
       await _client.auth.updateUser(
         UserAttributes(data: <String, dynamic>{'display_name': clean}),
       );

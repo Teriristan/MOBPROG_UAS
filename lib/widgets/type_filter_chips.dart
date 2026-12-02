@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../core/theme/bootstrap_theme.dart';
 import '../models/activity_type.dart';
 
-// Pilih jenis aktivitas antara semua, lari, sepeda atau jalan.
 class TypeFilterChips extends StatelessWidget {
   const TypeFilterChips({
     super.key,

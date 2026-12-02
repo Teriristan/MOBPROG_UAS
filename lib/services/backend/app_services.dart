@@ -4,11 +4,6 @@ import 'repositories.dart';
 
 enum BackendMode { local, supabase }
 
-/// Kumpulan repository yang dipakai aplikasi. Satu flag (USE_SUPABASE) memilih
-/// implementasi lokal atau Supabase.
-///
-/// Status sekarang: baru implementasi lokal yang ada. Layar belum memakai
-/// kelas ini, jadi mengaktifkan flag belum mengubah perilaku aplikasi.
 class AppServices {
   AppServices({
     required this.mode,
@@ -20,7 +15,6 @@ class AppServices {
     required this.leaderboard,
   });
 
-  /// Semua repository memakai LocalDb.
   factory AppServices.local() {
     return AppServices(
       mode: BackendMode.local,
@@ -33,15 +27,12 @@ class AppServices {
     );
   }
 
-  /// Belum ditulis. Dilempar dengan sengaja supaya tidak diam-diam jatuh ke
-  /// data lokal ketika orang mengira sedang memakai Supabase.
   factory AppServices.supabase() {
     throw UnimplementedError(
       'Implementasi Supabase belum ditulis. Nonaktifkan USE_SUPABASE.',
     );
   }
 
-  /// Memilih berdasarkan konfigurasi build.
   factory AppServices.fromConfig() {
     return SupabaseConfig.enabled
         ? AppServices.supabase()

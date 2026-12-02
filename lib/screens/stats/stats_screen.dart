@@ -27,7 +27,6 @@ import '../../widgets/streak_card.dart';
 import '../../widgets/weekday_bar_chart.dart';
 import '../../widgets/type_donut_chart.dart';
 
-// Statistik pribadi: ringkasan minggu ini, grafik 8 minggu, total, dan riwayat seluruh aktivitas.
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
 

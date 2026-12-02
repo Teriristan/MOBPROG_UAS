@@ -4,7 +4,6 @@ import '../core/theme/bootstrap_theme.dart';
 import '../core/utils/formatters.dart';
 import '../models/activity_type.dart';
 
-// Grafik donut proporsi jarak per jenis aktivitas, digambar dengan CustomPainter tanpa package grafik.
 class TypeDonutChart extends StatelessWidget {
   const TypeDonutChart({super.key, required this.distanceByType});
 
