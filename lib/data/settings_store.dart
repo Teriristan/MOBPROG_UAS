@@ -5,12 +5,6 @@ import '../core/supabase_config.dart';
 import '../models/activity_type.dart';
 import '../models/app_settings.dart';
 
-/// Membaca dan menulis [AppSettings].
-///
-/// * Jenis aktivitas bawaan dan mode simulasi: SharedPreferences (per perangkat).
-/// * Target mingguan: kalau mode Supabase nyala dan pengguna sudah masuk,
-///   disimpan di tabel `weekly_goals` (ikut akun, di perangkat mana pun).
-///   Kalau tidak, di SharedPreferences seperti sebelumnya.
 class SettingsStore {
   SettingsStore([SharedPreferencesAsync? prefs])
     : _prefs = prefs ?? SharedPreferencesAsync();
@@ -33,8 +27,6 @@ class SettingsStore {
 
   SupabaseClient get _sb => Supabase.instance.client;
 
-  /// Membaca pengaturan. Nilai yang belum ada, atau bertipe salah karena
-  /// penyimpanan diubah manual, diganti nilai bawaan.
   Future<AppSettings> load() async {
     const defaults = AppSettings();
 
@@ -88,7 +80,7 @@ class SettingsStore {
     }, onConflict: 'user_id');
   }
 
-  /// Menghapus semua pengaturan, sehingga [load] memberi nilai bawaan.
+
   Future<void> clear() async {
     await _prefs.remove(keyDefaultType);
     await _prefs.remove(keySimulate);

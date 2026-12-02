@@ -19,16 +19,12 @@ class BsButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final BsVariant variant;
 
-  /// true → tombol outline (btn-outline-*)
   final bool outline;
 
-  /// true → tampil spinner dan tombol tidak bisa ditekan
   final bool loading;
 
-  /// true → lebar penuh (w-100)
   final bool block;
 
-  /// true → tombol kecil (btn-sm)
   final bool small;
 
   final IconData? icon;

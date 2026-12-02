@@ -82,7 +82,6 @@ extension BsVariantStyle on BsVariant {
     BsVariant.dark => const Color(0xFFADB5BD),
   };
 
-  /// Warna teks pekat (alert).
   Color get emphasis => switch (this) {
     BsVariant.primary => const Color(0xFF052C65),
     BsVariant.secondary => const Color(0xFF2B2F32),

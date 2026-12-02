@@ -2,9 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-/// Pemicu "data berubah" yang dipakai bersama oleh semua service Supabase.
-/// Setelah menulis data (aktivitas, kudos, komentar), service memanggil
-/// [notify] supaya layar yang sedang terbuka langsung mengambil data baru.
 class RemoteBus {
   RemoteBus._();
 
@@ -14,12 +11,6 @@ class RemoteBus {
   static void notify() => _c.add(null);
 }
 
-/// Mengubah satu query Supabase menjadi Stream yang diperbarui:
-///   * langsung saat ada yang mendengarkan,
-///   * setiap [every] (supaya perubahan dari pengguna lain ikut muncul),
-///   * setiap [RemoteBus.notify] (perubahan dari perangkat ini).
-///
-/// View seperti `activity_feed` tidak mendukung realtime, jadi pakai cara ini.
 Stream<T> liveQuery<T>(
   Future<T> Function() fetch, {
   Duration every = const Duration(seconds: 8),

@@ -59,7 +59,6 @@ class _SaveActivityScreenState extends State<SaveActivityScreen> {
     super.dispose();
   }
 
-  /// Contoh: "Lari Pagi", "Sepeda Sore".
   String _defaultTitle(ActivityType type) {
     final h = _startedAt.hour;
     final part = h < 11

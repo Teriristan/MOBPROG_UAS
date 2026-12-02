@@ -5,8 +5,6 @@ import '../data/local_db.dart';
 import '../models/comment.dart';
 import 'backend/live_query.dart';
 
-/// Kudos dan komentar.
-/// Mode Supabase: tabel `kudos` dan `comments`. Mode lokal: LocalDb.
 class SocialService {
   SocialService({LocalDb? db}) : _db = db ?? LocalDb.instance;
 
@@ -39,7 +37,6 @@ class SocialService {
     RemoteBus.notify();
   }
 
-  /// Komentar sebuah aktivitas, yang terlama di atas.
   Stream<List<Comment>> watchComments(String activityId) {
     if (!_remote) {
       return _db.watch<List<Comment>>(() => _db.commentsFor(activityId));

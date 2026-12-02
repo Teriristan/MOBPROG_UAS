@@ -1,8 +1,3 @@
-// Implementasi lokal dari kontrak di repositories.dart.
-//
-// Hanya pembungkus tipis di atas service yang sudah ada. Tidak ada logika
-// baru dan LocalDb tidak diubah, jadi perilaku aplikasi sekarang tetap sama.
-
 import 'dart:typed_data';
 
 import '../../data/local_db.dart';

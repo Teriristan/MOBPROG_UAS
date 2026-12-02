@@ -4,16 +4,12 @@ import '../core/app_exception.dart';
 import 'file_storage.dart';
 
 /// [FileStorage] yang menyimpan berkas sebagai file biasa di sebuah folder.
-///
-/// File ini memakai `dart:io`, jadi hanya boleh diimpor lewat
-/// `file_storage_io.dart` (yang tidak ikut dibangun untuk web).
 class DirectoryFileStorage implements FileStorage {
   /// [resolve] memberi folder tujuan. Folder dibuat bila belum ada.
   DirectoryFileStorage(this._resolve);
 
   final Future<Directory> Function() _resolve;
 
-  // Nama berkas yang aman: tanpa garis miring, tanpa titik di depan.
   static final RegExp _safeName = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]*$');
 
   @override
@@ -25,8 +21,6 @@ class DirectoryFileStorage implements FileStorage {
     return dir;
   }
 
-  /// Memeriksa nama berkas lebih dulu (sebelum menyentuh sistem berkas), lalu
-  /// mengembalikan File di dalam folder tujuan.
   Future<File> _fileFor(String name) async {
     if (!_safeName.hasMatch(name)) {
       throw const AppException('Nama berkas tidak valid.');
@@ -35,7 +29,6 @@ class DirectoryFileStorage implements FileStorage {
     return File('${dir.path}${Platform.pathSeparator}$name');
   }
 
-  /// Mengubah kegagalan sistem berkas menjadi pesan yang mudah dibaca.
   Future<T> _guard<T>(String action, Future<T> Function() body) async {
     try {
       return await body();

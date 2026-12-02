@@ -10,8 +10,6 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/user_avatar.dart';
 import 'profile_screen.dart';
 
-/// Daftar pengikut (atau yang diikuti) seorang pengguna.
-/// Ketuk salah satu untuk membuka profilnya.
 class FollowListScreen extends StatefulWidget {
   const FollowListScreen({
     super.key,
@@ -21,7 +19,6 @@ class FollowListScreen extends StatefulWidget {
 
   final String uid;
 
-  /// true = daftar pengikut, false = daftar yang diikuti.
   final bool followers;
 
   @override
